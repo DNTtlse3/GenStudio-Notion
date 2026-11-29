@@ -3,7 +3,7 @@
 
 .shellBoard {
 	
-	max-width       : 1080px;
+	max-width       : 1200px;
 	margin          : 0 auto;
 	padding         : 0 36px;
 	background      : rgba(255,255,255, 0.12);
@@ -71,11 +71,10 @@
 }
 
 /*=======================================================================================*/
-
-.textButton, 
+ 
 .refresh {
 	border-radius   : 20px;
-	border          : 3px solid var(--ink);
+	border          : 1px solid var(--ink);
 	color           : black;
 	font-size       : 15px;
 	place-items     : center;
@@ -86,14 +85,32 @@
 	transition      : background-color 0.3s ease;
 }
 
-.textButton:hover {
+.refresh:hover {
+	background-color: lightsalmon;
+}
+
+
+/*=======================================================================================*/
+
+.disconnectButton {
+	border-radius   : 20px;
+	border          : 1px solid var(--ink);
+	color           : black;
+	font-size       : 15px;
+	place-items     : center;
+	display         : grid;
+	height          : 45px;
+	width           : 90px;
+	font-weight     : 500;
+	transition      : background-color 0.3s ease;
+}
+
+
+.disconnectButton:hover {
 	background-color: red;
 	color           : white;
 }
 
-.refresh:hover {
-	background-color: lightsalmon;
-}
 
 /*=======================================================================================*/
 
@@ -141,8 +158,8 @@
 
 /*=======================================================================================*/
 
-.primary, 
-.primarySmall {
+.connectButton, 
+.generateButton {
 	border          : 3px solid var(--ink);
 	background      : var(--ink);
 	color           : white;
@@ -154,25 +171,25 @@
 }
 
 
-.primary:hover {
+.connectButton:hover {
 	color           : black;
 	background-color: white;
 	opacity         : 0.50;
 }
 
-.primary span {
+.connectButton span {
 	margin-left     : 18px;
 }
 
 /*=======================================================================================*/
 
 .worskspace {
-	font-size       : 13px;
-	color           : #777;
+	font-size       : 17px;
+	color           : black;
 }
 
 .worskspace strong{
-	color           : #222;
+	color           : black;
 }
 
 /*=======================================================================================*/
@@ -254,32 +271,33 @@
 
 /*=======================================================================================*/
 
-.secondary, 
-.primarySmall {
+.visualize, 
+.generateButton {
 	font-size        : 14px;
 	padding          : 10px 13px;
-	border-radius    : 15px;
+	border-radius    : 10px;
 	text-decoration  : none;
 }
 
-.secondary {
-	border           : 3px solid var(--line);
+.visualize {
+	border           : 1px solid var(--line);
 	color            : black;
 	background       : white;
 	transition       : background-color 0.3s ease;
 }
 
-.secondary:hover {
+.visualize:hover {
 	background-color : lightblue;
 }
 
-.primarySmall {
+.generateButton {
 	padding          : 10px 13px;
 	transition       : background-color 0.3s ease;
 	font-weight      : 500;
+	border           : 1px;
 }
 
-.primarySmall:hover {
+.generateButton:hover {
 	background-color : white;
 	color            : black;
 	opacity          : 0.70;

@@ -1,10 +1,33 @@
-.globalContainer {
-	display        : flex;
-	flex-direction : column;
-	gap            : 3;
+.shellBoard {
+	
+	max-width       : 1680px;
+	margin          : 0 auto;
+	padding         : 0 36px;
+	background      : rgba(255,255,255, 0.12);
+    backdrop-filter : blur(25px) saturate(180%);
+    -webkit-backdrop-filter : blur(25px) saturate(180%);
+    border          : 1px solid rgba(255,255,255, 0.25);
+    border-radius   : 35px;
+    box-shadow      : 0 8px 32px rgba(0,0,0,0.30);
+
 }
 
 /*=======================================================================================*/
+
+.globalContainer {
+	display        : flex;
+	flex-direction : column;
+	gap            : 5;
+	padding        : 25px;
+}
+
+/*=======================================================================================*/
+
+
+
+
+/*=======================================================================================*/
+
 
 
 .tabButton {
@@ -17,7 +40,10 @@
 
 .topButtons {
 	display        : flex;
-	gap            : 82vh;
+}
+
+.spacer {
+	flex-grow      : 1;
 }
 
 /*=======================================================================================*/
@@ -29,7 +55,7 @@
 	text-align     : center;
 	width          : 100px;
 	height         : 35px;
-	border-radius  : 15px;
+	border-radius  : 5px;
 	border         : 2px solid black;
 	transition     : background-color 0.3s ease;
 }
@@ -61,7 +87,7 @@
 /*=======================================================================================*/
 
 .editor{
-	border-radius  : 15px;
+	border-radius  : 5px;
 	overflow       : hidden;
 	display        : flex;       
 }
@@ -85,7 +111,7 @@
 .preview {
 	width            : 50%;
 	background-color : white;
-	border-radius    : 15px;
+	border-radius    : 5px;
 }
 
 /*=======================================================================================*/
@@ -93,7 +119,8 @@
 .iframeConfig{
 	width            : 100%;
 	height           : 100%;
-	border-radius    : 15px;
+	border           : 2px solid black;
+	border-radius    : 5px;
 
 }
 
@@ -112,3 +139,5 @@
 	display         : flex;
 	gap             : 82vh;
 }
+
+/*=======================================================================================*/

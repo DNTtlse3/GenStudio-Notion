@@ -29,7 +29,11 @@ export default function HomePage() {
 		
 		try {
 
-
+			/*
+				On s'assure que nous avons bien un session de connexion, c'est-à-dire
+				que l'intégration Notion c'est bien passé et l'échange du code avec
+				l'access_token a bien réussi
+			*/
 			const status_response = await fetch(
 				"/api/notion/status",
 				{ cache: "no-store" }
@@ -37,11 +41,17 @@ export default function HomePage() {
 
 			const status = await status_response.json();
 
+			/*
+				On récupère l'état de la session en cours et le nom du workspace qui vient
+				d'être intégrer dans la session en cours.
+			*/
 			setIsNotionConnected(Boolean(status.connected));
 			setWorkspace(status.workspace_name || "");
 
 			if(status.connected){
 
+
+				/*On récupère les pages qui sont dans l'intégration de la session*/
 				const pages_response = await fetch(
 					"/api/notion/pages",
 					{ cache: "no-store" }
@@ -66,6 +76,7 @@ export default function HomePage() {
 		}
 	}
 
+	/*On utilise useEffect car on lance une opération qui est de type asynchrone*/
 	useEffect(() => { load_pages(); }, []);
 
 	async function connect_to_notion(){
@@ -86,7 +97,6 @@ export default function HomePage() {
 
 	async function generate_pdf(page : Page_Native_Struct){
 		setMessage("");
-
 		router.push(`/editor/${page.id}`);
 	}
 
@@ -102,13 +112,14 @@ export default function HomePage() {
 						<i />{isNotionConnected ? "Connectd" : "Not connected"}
 					</span>
 					{isNotionConnected && 
-						<button className={styles.textButton} onClick={disconnect_from_notion}>
-							Log out
+						<button className={styles.disconnectButton} onClick={disconnect_from_notion}>
+							Disconnect
 						</button>}
 				</div>
 			</header>
 
 			{/*Section : Introduction et button pour connecter Notion*/}
+			{/*=============================================================================================*/}
 			<section className={styles.intro}>
 				<p className={styles.sectionTitle}>Documetary Section</p>
 				<h1> Your Notion pages,<br/><span>are ready to be exported.</span></h1>
@@ -117,17 +128,18 @@ export default function HomePage() {
 				</p>
 
 				{!isNotionConnected && 
-					<button className={styles.primary} onClick={connect_to_notion}>
+					<button className={styles.connectButton} onClick={connect_to_notion}>
 						Connect Notion
 					</button>
 				}
 
 				{isNotionConnected && 
-					<p className={styles.workspace}>
+					<p className={styles.worskspace}>
 						Connected Space : <strong>{workspace || "Notion"}</strong>
 					</p>
 				}
 			</section>
+			{/*=============================================================================================*/}
 
 			{/*Section : Affichage des pages trouvés */}
 			<section className={styles.content}>
@@ -170,7 +182,7 @@ export default function HomePage() {
 								<h3>No page found</h3>
 								<p>Please check that you have authorized acess to pages.</p>
 							</div> :
-							
+								
 								<div className={styles.pageList}>
 									{
 										pages.map((page) =>(
@@ -186,12 +198,12 @@ export default function HomePage() {
 													</p>
 												</div>
 												<div className={styles.actions}>
-													<a className={styles.secondary} href={page.url} target="_blank" rel="noopener noreferrer">
-														<BsEyeFill size={20}/>
+													<a className={styles.visualize} href={page.url} target="_blank" rel="noopener noreferrer">
+														<BsEyeFill color="lightcoral" size={20}/>
 													</a>
 
 													<button 
-														className={styles.primarySmall} 
+														className={styles.generateButton} 
 														onClick={() => generate_pdf(page)}
 														/*disabled={isProcessId === page.id}*/
 													>
@@ -205,6 +217,7 @@ export default function HomePage() {
 								</div>
 				}
 			</section>
+			{/*=============================================================================================*/}
 
 			<footer className={styles.footer}>
 				GenStudio
