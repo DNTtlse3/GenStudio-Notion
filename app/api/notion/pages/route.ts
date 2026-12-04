@@ -9,14 +9,24 @@ export async function GET(){
 
 	try{
 
-		const session = await get_session();
-		if(!session){
+		/*
+			D'abord on cherche à savoir si il y'a bien une session.
+		*/
+
+		const askSession = await get_session();
+
+		if(!askSession){
+
 			return NextResponse.json(
 				{ error: "A Notion connection is required" },
 				{ status: 401}
 			);
 		}
 
+		/*
+			On récupère les pages partagés dans l'intégrations via les propriétés 
+			ci-dessous.
+		*/
 		const pages_found = await search_pages();
 
 		const pages = pages_found.map((page) =>({

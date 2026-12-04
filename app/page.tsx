@@ -5,6 +5,20 @@ import styles from "./specific.module.css";
 import { type Page_Native_Struct} from "@/lib/utils";
 import { BsFileRichtext, BsEyeFill } from "react-icons/bs";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+/*********************************************************************************
+ * 
+ * Référence : 
+ * 	-https://vercel.com/templates/next.js
+ * 	-https://nextjs.org/
+ * 	-https://react.dev/reference/react/hooks
+ * 	-https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+ * 	-https://react-icons.github.io/react-icons/icons/bs/
+ * 	-https://github.com/css-modules/css-modules
+ * 
+ * *******************************************************************************/
+
 
 
 export default function HomePage() {
@@ -16,12 +30,14 @@ export default function HomePage() {
 	const router = useRouter();
 
 	const [isNotionConnected, setIsNotionConnected] = useState(false);
-	const [workspace, setWorkspace] = useState("");
-	const [pages, setPages] = useState<Page_Native_Struct[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [message, setMessage] = useState("");
-	/*const [isProcessId, setIsProcessId] = useState("");*/
 
+	const [workspace, setWorkspace] = useState("");
+
+	const [pages, setPages] = useState<Page_Native_Struct[]>([]);
+
+	const [isLoading, setIsLoading] = useState(true);
+
+	const [message, setMessage] = useState("");
 
 	async function load_pages(){
 
@@ -61,22 +77,31 @@ export default function HomePage() {
 				const result = await pages_response.json();
 
 				if(!pages_response.ok){
-					throw new Error(result.error || "Unable to load pages");
+					throw new Error(`load_pages <= ${result.error}\n` || "Unable to load pages\n");
 				} 
 
+				/*
+					On test ce que nous avons obtenu afin d'éviter d'avoir
+					undefinied.
+				*/
 				setPages(result.pages || []);
+
 			}else{
+
 				setPages([]);
 			}
 
 		} catch (error){
-			setMessage(error instanceof Error ? error.message : "An error occured.");
+
+			setMessage(error instanceof Error ? `load_pages <= ${error.message}\n` : "load_pages <= An error occured\n");
+
 		} finally{
+
 			setIsLoading(false);
 		}
 	}
 
-	/*On utilise useEffect car on lance une opération qui est de type asynchrone*/
+	/*À chaque qu'on recharge et que les hooks sont remis à leur valeurs par d'origine*/
 	useEffect(() => { load_pages(); }, []);
 
 	async function connect_to_notion(){
@@ -84,7 +109,8 @@ export default function HomePage() {
 	}
 
 	async function disconnect_from_notion(){
-		setMessage("")
+
+		setMessage("");
 
 		await fetch(
 			"/api/auth/notion/disconnect",
@@ -92,25 +118,24 @@ export default function HomePage() {
 		);
 
 		setIsNotionConnected(false);
-		setWorkspace("")
+		setWorkspace("");
 	}
 
-	async function generate_pdf(page : Page_Native_Struct){
-		setMessage("");
-		router.push(`/editor/${page.id}`);
-	}
-
-
+	
 	return (
 
 		<main className={styles.shellBoard}>
 
 			<header className={styles.topbar}>
+
 				<a className={styles.nameApp} href="/">Gen<span>Studio</span></a>
+
 				<div className={styles.headerRight}>
+
 					<span className={`${styles.status} ${isNotionConnected ? styles.online : ""}`}>
-						<i />{isNotionConnected ? "Connectd" : "Not connected"}
+						<i />{isNotionConnected ? "Connected" : "Not connected"}
 					</span>
+
 					{isNotionConnected && 
 						<button className={styles.disconnectButton} onClick={disconnect_from_notion}>
 							Disconnect
@@ -166,7 +191,7 @@ export default function HomePage() {
 					</p>
 				}
 
-				{isLoading ? <div className={styles.empty}>Loading....</div> :
+				{isLoading ? <div className={styles.empty}><div className={styles.spinner}></div>Loading...</div> :
 					!isNotionConnected ?
 						<div className={styles.empty}>
 							<div className={styles.emptyIcon}>
@@ -202,14 +227,15 @@ export default function HomePage() {
 														<BsEyeFill color="lightcoral" size={20}/>
 													</a>
 
-													<button 
-														className={styles.generateButton} 
-														onClick={() => generate_pdf(page)}
-														/*disabled={isProcessId === page.id}*/
+													<Link
+														href={`/editor/${page.id}`}
 													>
-														{/*{isProcessId === page.id ? "Generating..." : "Generate PDF"}*/}
-														Generate PDF
-													</button>
+														<button 
+															className={styles.generateButton} 
+														>
+															Generate PDF
+														</button>
+													</Link>
 												</div>
 											</article>
 										))

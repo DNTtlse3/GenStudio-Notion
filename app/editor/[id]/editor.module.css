@@ -1,6 +1,36 @@
-.shellBoard {
+.shellBoardNav {
 	
-	max-width       : 1680px;
+	max-width       : 1080px;
+	margin          : 0 auto;
+	padding         : 0 36px;
+	background      : rgba(255,255,255, 0.12);
+    backdrop-filter : blur(25px) saturate(180%);
+    -webkit-backdrop-filter : blur(25px) saturate(180%);
+    border          : 1px solid rgba(255,255,255, 0.25);
+    border-radius   : 35px;
+    box-shadow      : 0 8px 32px rgba(0,0,0,0.30);
+
+}
+
+
+.shellBoardEditor {
+	
+	max-width       : 1080px;
+	margin          : 0 auto;
+	padding         : 0 25px;
+	background      : rgba(255,255,255, 0.12);
+    backdrop-filter : blur(25px) saturate(180%);
+    -webkit-backdrop-filter : blur(25px) saturate(180%);
+    border          : 1px solid rgba(255,255,255, 0.25);
+    border-radius   : 35px;
+    box-shadow      : 0 8px 32px rgba(0,0,0,0.30);
+
+}
+
+
+.shellBoardPreview {
+	
+	max-width       : 1080px;
 	margin          : 0 auto;
 	padding         : 0 36px;
 	background      : rgba(255,255,255, 0.12);
@@ -17,21 +47,66 @@
 .globalContainer {
 	display        : flex;
 	flex-direction : column;
-	gap            : 5;
-	padding        : 25px;
+	gap            : 2;
+	padding        : 5px;
+}
+
+.globalContainerEditPrev {
+	display        : flex;
+	gap            : 2;
+	padding        : 10px;
+}
+
+
+/*=======================================================================================*/
+
+.loadPage {
+	border-radius   : 5px;
+	border          : 1px solid var(--ink);
+	color           : black;
+	font-size       : 15px;
+	place-items     : center;
+	display         : grid;
+	height          : 30px;
+	width           : 130px;
+	font-weight     : 500;
+	transition      : background-color 0.3s ease;
+}
+
+.loadPage:hover {
+
+	background     : black;
+	color          : white;
 }
 
 /*=======================================================================================*/
 
+.clearButton {
+	border-radius   : 5px;
+	border          : 1px solid var(--ink);
+	color           : black;
+	font-size       : 15px;
+	place-items     : center;
+	display         : grid;
+	height          : 30px;
+	width           : 80px;
+	font-weight     : 500;
+	transition      : background-color 0.3s ease;
+}
+
+.clearButton:hover {
+
+	background     : black;
+	color          : white;
+}
 
 
 
 /*=======================================================================================*/
 
 
-
 .tabButton {
-	gap            : 2;
+	gap            : 0px;
 	display        : flex;
 
 }
@@ -42,6 +117,11 @@
 	display        : flex;
 }
 
+.spacerNav {
+	display        : flex;
+	gap            : 35px;
+}
+
 .spacer {
 	flex-grow      : 1;
 }
@@ -49,12 +129,11 @@
 /*=======================================================================================*/
 
 .compileButton {
-	background     : lightsalmon;
 	font-weight    : 500;
 	border-radius  : 10px;
 	text-align     : center;
 	width          : 100px;
-	height         : 35px;
+	height         : 30px;
 	border-radius  : 5px;
 	border         : 2px solid black;
 	transition     : background-color 0.3s ease;
@@ -63,7 +142,9 @@
 /*=======================================================================================*/
 
 .compileButton:hover {
-	background     : lightblue;
+
+	background     : black;
+	color          : white;
 }
 
 /*=======================================================================================*/
@@ -72,7 +153,7 @@
 	background     : lightcoral;
 	font-size      : 17px;
 	font-weight    : 500;
-	border-radius  : 10px;
+	border-radius  : 2px;
 
 }
 
@@ -80,7 +161,7 @@
 
 .notCurrent {
 	background     : white;
-	border-radius  : 10px;
+	border-radius  : 2px;
 	font-weight    : 500;
 }
 
@@ -89,38 +170,34 @@
 .editor{
 	border-radius  : 5px;
 	overflow       : hidden;
-	display        : flex;       
+	display        : flex;
 }
 
 /*=======================================================================================*/
 
 .editorConfig{
-	width          : 105vh;
+	width          : 90vh;
 	height         : 85vh;	
 }
 
 /*=======================================================================================*/
 
-.editPrevContainer {
-	display : flex;
-	gap     : 5;
-}
-
-/*=======================================================================================*/
 
 .preview {
-	width            : 50%;
+	width            : 100%;
+	height           : 100%;
 	background-color : white;
-	border-radius    : 5px;
+	border-radius    : 2px;
 }
 
 /*=======================================================================================*/
 
 .iframeConfig{
-	width            : 100%;
+	width            : 93vh;
 	height           : 100%;
 	border           : 2px solid black;
 	border-radius    : 5px;
+	zoom             : 0.95
 
 }
 

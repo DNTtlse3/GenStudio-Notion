@@ -4,39 +4,63 @@ import { cookies } from "next/headers";
 import { get_env } from "@/lib/environment";
 import { decrypt, encrypt, gen_hash_session_id } from "@/lib/crypto";
 import { select_session, insert_session } from "@/lib/database";
+import { type Refresh_Properties, type Stored_Tokens, SESSION_COOKIE, notion_api_refresh } from "@/lib/utils";
 
-import { 
-	type Refresh_Properties, 
-	type Stored_Tokens, 
-	SESSION_COOKIE,
-	notion_api_refresh 
-} from "@/lib/utils";
+
+/*********************************************************************
+ * 
+ * Référence:
+ * 	- https://nextjs.org/docs/app/api-reference/functions/cookies
+ * 	- https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+ * 	- https://developers.notion.com/reference/refresh-a-token
+ * 
+ *********************************************************************/
 
 
 /*=======================================================================================*/
-/**/
+
 export async function get_session(){
 
+
 	const cookie_store = await cookies();
+
+	/*
+		On demande à récupérer l'ID de la session qui est enregistré avec
+		SESSION_COOKIE
+	*/
 	const session_id   = cookie_store.get(SESSION_COOKIE)?.value;
 
+	/*
+		On vérifie toujours l'ID de la session est bien défini
+	*/
 	if(!session_id){
+
 		return null;
 	}
 
+	/*
+		On appel la base de données afin d'obtenir (access_token, refresh_token, ....);
+	*/
 	const query_session= select_session(gen_hash_session_id(session_id));
 
 	if(!query_session){
+
 		return null;
 	}
 
+	/*
+		On décrypte le résultat de query_session, mais on doit appliquer l'opération
+		inverse de JSON.stringify, puisque au moment du cryptage nous avions appliquer
+		JSON.stringify
+	*/
 	const tokens = JSON.parse(decrypt(query_session.encrypted_tokens)) as Stored_Tokens;
 
 	/*
-		Si le token_access de la session à expirer, alors on appel Notion pour demander un 
+		Si le token_access de la session à expirer, alors on appel à Notion pour demander un 
 		renouvellement.
 	*/
 	if(tokens.expires_at - Date.now() < 60000) {
+
 		const refreshed = await refreshed_notion_tokens(tokens.refresh_token);
 		const update : Stored_Tokens = {
 			...tokens,
@@ -69,11 +93,18 @@ async function refreshed_notion_tokens(refresh_token: string){
 		const client_id     = get_env("NOTION_CLIENT_ID");
 		const client_secret = get_env("NOTION_CLIENT_SECRET");
 
+		/*
+			On s'assure toujours que les deux valeurs sont pas
+			undefined.
+		*/
 		if(!(client_id && client_secret)){
+
 			throw new Error("OAuth configuration missing.");
 		}
-
+		
 		const basic = Buffer.from(`${client_id}:${client_secret}`).toString("base64");
+
+		
 		const response = await fetch(notion_api_refresh, {
 			method : "POST",
 			headers: {
@@ -91,6 +122,7 @@ async function refreshed_notion_tokens(refresh_token: string){
 		const data = await response.json();
 
 		if(!response.ok){
+
 			throw new Error("Unable to renew the Notion connection.");
 		}
 
@@ -99,9 +131,12 @@ async function refreshed_notion_tokens(refresh_token: string){
 	} catch(error) {
 
 		if(error instanceof Error){
-			throw new Error(error.message);
+
+			throw new Error(`refreshed_notion_tokens <= ${error.message}\n`);
+
 		}else{
-			throw new Error("fct[refreshed_notion_tokens] => [Unknown error]");
+
+			throw new Error("refreshed_notion_tokens <= An error occured\n");
 		}
 	}
 

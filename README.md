@@ -1,12 +1,13 @@
 # GenStudio-Notion
 
-Ce projet est une application Next.Js permettant de faire une intégration Notion via OAuth 2.0, avec un stockage sécurisé des jetons, des sessions gérées par l'application et des appels direct à l'API REST de Notion.
+Ce projet est une application Next.Js permettant de faire une intégration Notion via OAuth 2.0, avec un stockage sécurisé des jetons, des sessions gérées par l'application et des appels direct à l'API REST de Notion. Cette application next.Js va permettre de générer des PDF des pages Notion sélectionner pendant la pahse d'intégration.
 
 
 ## Technologies
 - Frontend : Next.Js, React, TypeScript
 - Backend : Next.js, TypeScript
 - Données : better-sqlite3
+- Générateur PDF : Puppeteer
 - Auth : Notion OAuth 2.0
 
 
@@ -99,6 +100,15 @@ Voici les Frontend requests
 |`/api/notion/status`|`GET`|Vérifier l'état de la connexion de l'utilisateur actuel.|
 |`/api/auth/notion/disconnect`|`POST`|Supprimer la connexion Notion enregistrée.|
 |`/api/notion/page`|`GET`|Récupérer la liste des pages Notion auxquelles l'utilisateur a accordé l'accés lors de l'autorisation OAuth.|
+
+## Pipeline de génération PDF
+
+
+## Références
+
+
+
+
 
 
 

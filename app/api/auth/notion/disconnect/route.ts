@@ -23,6 +23,7 @@ export async function POST(request : NextRequest){
 
 	/*On récupére l'ID de la session définie avec SESSION_COOKIE*/
 	const cookie_store = await cookies();
+
 	const session_id = cookie_store.get(SESSION_COOKIE)?.value;
 	
 
@@ -33,6 +34,7 @@ export async function POST(request : NextRequest){
 
 	const disconnect_response = NextResponse.json({ success: true });
 
+	/*On supprime SESSION_COOKIE des cookies*/
 	disconnect_response.cookies.delete(SESSION_COOKIE);
 
 	return disconnect_response;

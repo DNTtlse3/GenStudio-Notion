@@ -1,32 +1,42 @@
-/*Doc : https://github.com/WiseLibs/better-sqlite3/blob/HEAD/docs/api.md*/
-
-
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { 
-	type Stored_Tokens, 
-	type Query_Format 
-} from "@/lib/utils";
+import { type Stored_Tokens, type Query_Format } from "@/lib/utils";
+
+
+/*****************************************************************************************
+
+	Référecne : 
+		-https://github.com/WiseLibs/better-sqlite3/blob/HEAD/docs/api.md
+
+
+*****************************************************************************************/
+
 
 /*=======================================================================================*/
 
-const DEFAULT_DB_PATH = "./.data/app-data.sqlite";
+const DB_PATH_DEFAULT = "./.data/app-data.sqlite";
 
 
-/*Apporter une mise-à-jour ici, lors du build il y'a warning*/
-const DB_PATH = resolve( process.env.DATABASE_PATH ?? DEFAULT_DB_PATH);
+/*
+	Note : Trouver une solution au warning qui apparâit lorsque
+	on fait pnpm build.
+*/
+const DB_PATH = resolve( process.env.DATABASE_PATH ?? DB_PATH_DEFAULT);
 
 mkdirSync( dirname(DB_PATH) , { recursive : true } );
 
 /*=======================================================================================*/
 
-/**/
+/*
+	On ouvre notre base de données si elle est déjà existante. Sinon on
+	crée une nouvelle base de données.
+*/
 const genStudioNotion_database = new Database(DB_PATH);
 
 genStudioNotion_database.pragma("journal_mode = WAL");
-genStudioNotion_database.pragma("foreign_keys = ON" );
 
+genStudioNotion_database.pragma("foreign_keys = ON" );
 
 
 genStudioNotion_database.exec(
@@ -43,10 +53,10 @@ genStudioNotion_database.exec(
 
 /*=======================================================================================*/
 
-/**/
+
 export function insert_session(id_hash: string, encrypted_tokens: string, tokens: Stored_Tokens){
 
-	const start = Date.now();
+	const date_start = Date.now();
 
 	genStudioNotion_database.prepare(
 	`
@@ -73,14 +83,14 @@ export function insert_session(id_hash: string, encrypted_tokens: string, tokens
 		id_hash,
 		encrypted_tokens,
 		workspace_name: tokens.workspace_name ?? null,
-		expires_at: start + 30 * 24 * 60 * 60 * 1000,
-		created_at: start
+		expires_at: date_start + 30 * 24 * 60 * 60 * 1000,
+		created_at: date_start
 	});
 }
 
 /*=======================================================================================*/
 
-/**/
+
 export function select_session(id_hash : string){
 
 	const result = genStudioNotion_database.prepare(
@@ -92,7 +102,7 @@ export function select_session(id_hash : string){
 
 /*=======================================================================================*/
 
-/**/
+
 export function delete_session(id_hash : string){
 
 	genStudioNotion_database.prepare(

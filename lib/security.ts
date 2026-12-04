@@ -1,6 +1,10 @@
 import { get_env } from "@/lib/environment";
 
-
+/****************************************************************
+ * Référence :
+ * 	- https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ * 
+ ****************************************************************/
 
 
 export function allowed_origin(req : Request) : boolean {
@@ -11,17 +15,23 @@ export function allowed_origin(req : Request) : boolean {
 
 	try{
 		
-		/*Origin attendue*/
+		/*
+			Origin attendue
+		*/
 		const real_origin_app = get_env("APP_URL");
 
 		if(!(current_origin && real_origin_app)){
+
 			return approbation;
 		}
 
 		
 		try{
+
 			approbation = (new URL(current_origin).origin == new URL(real_origin_app).origin);
+
 		} catch {
+
 			approbation = false;
 		}
 
@@ -30,9 +40,12 @@ export function allowed_origin(req : Request) : boolean {
 	} catch(error) {
 
 		if(error instanceof Error){
-			throw new Error(error.message);
+
+			throw new Error(`allowed_origin <= ${error.message}\n`);
+
 		}else{
-			throw new Error("fct[allowed_origin] => [Unknown error]");
+
+			throw new Error("allowed_origin <= An error occured\n");
 		}
 	}
 }

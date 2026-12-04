@@ -5,12 +5,18 @@ export const SESSION_COOKIE = "notion_studio_session";
 
 
 
-/*TYPE*/
-/*
-	Ref :
+
+/**************************************************************************
+
+
+	Référence :
 		-https://github.com/DNTtlse3/Notion-connector/blob/main/apps/web/types/notion.ts
-*/
-/*------------------------------------------------------------------------*/
+		-https://developers.notion.com/reference/post-search
+
+
+**************************************************************************/
+
+
 
 export type Refresh_Properties = { 
 	access_token: string; 
@@ -71,3 +77,30 @@ export type Page_Native_Struct = {
 }
 
 /*------------------------------------------------------------------------*/
+
+export function SpinnerCss() : string {
+
+	let css : string ="";
+
+	css += ".spinner {\n";
+	css += "	width: 40px;\n";
+    css += "	height: 40px;\n";
+    css += "	border: 4px solid lightgrey;\n";
+    css += "	border-top-color: blue;\n";
+    css += "	border-radius: 50%;\n";
+    css += "	animation: spin 1s linear infinite;\n";
+	css += "}\n";
+
+	css += "@keyframes spin {\n";
+    css += "	to {\n";
+   	css += "		transform: rotate(360deg);\n";
+    css += "	}\n";
+	css += "}\n";
+	
+	return css;
+}
+
+
+/*------------------------------------------------------------------------*/
+
+
