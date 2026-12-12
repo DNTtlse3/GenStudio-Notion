@@ -43,7 +43,7 @@ export function get_page_title(page : Notion_Page) : string {
 		}
 	}
 
-	return page.title || "Untitled page";
+	return page.title ?? "Untitled page";
 }
 
 
@@ -51,6 +51,13 @@ export function get_page_title(page : Notion_Page) : string {
 
 
 export async function search_pages(): Promise<Notion_Page[]>{
+
+	/*
+	 * Note :
+			Pour la recherche des pages la pagination est de 100 blocks.
+			Limite imposer par Notion API.
+
+	*/
 
 	const data = await notion_fetch<{results : Notion_Page[]}>(
 		"/search", {

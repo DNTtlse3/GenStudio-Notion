@@ -1,5 +1,7 @@
 "use server";
 
+import puppeteer, { Browser } from "puppeteer";
+
 /*************************************************************
  
 	Référence :
@@ -8,14 +10,20 @@
 **************************************************************/
 
 
-
-import puppeteer, { Browser } from "puppeteer";
-
 export async function generatePDF(html : string, aborted?: boolean | null){
 
 	let browserEngine : Browser | null = null;
 
 	try{
+
+		/*
+			Les if qui se répetent à plusieurs, et la solution la rapide qui
+			était la plus évidente et simple à mettre en place, à savoir une
+			chance sur 3 d'avoir la possibilté d'arrêter le processus qui est
+			lancé. C'est comme une champ du mine, plus t'avance plus les probabiltés
+			de mort deviennet évidente et se font ressentir. Voilà le pourquoi du
+			comment des if.
+		*/
 
 		if(aborted){
 
@@ -46,6 +54,7 @@ export async function generatePDF(html : string, aborted?: boolean | null){
 			throw new Error("generatePDF <= Gereation cancelled");
 		}
 		
+		/*Configuration pour la génération du PDF*/
 		await page.pdf({
 			path:"public/report.pdf",
 			format: "A4",
@@ -60,7 +69,7 @@ export async function generatePDF(html : string, aborted?: boolean | null){
 
 		await browserEngine?.close();
 
-	}catch(error : unknown){
+	}catch(error){
 
 		if(error instanceof Error){
 
@@ -73,6 +82,10 @@ export async function generatePDF(html : string, aborted?: boolean | null){
 		
 	}finally{
 
+		/*
+			Quoi qu'il arrive on s'assure toujours que si il existe une instance de browserEngine
+			on l'arrête afin de pouvoir libérer les ressources utlisés.
+		*/
 		browserEngine?.close();
 	}
 

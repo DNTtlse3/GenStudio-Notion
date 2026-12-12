@@ -38,6 +38,7 @@ function env_key() : Buffer {
 
 	try{
 
+
 		const env_key = Buffer.from(get_env("ENCRYPTION_KEY"),"base64");
 
 		if(env_key.length !== 32){
@@ -105,6 +106,9 @@ export function gen_session_id(): string{
 
 /*=======================================================================================*/
 
+/*
+
+*/
 export function gen_hash_session_id(session_id: string): string {
 
 	return createHash("sha256").update(session_id).digest("hex");
@@ -112,6 +116,10 @@ export function gen_hash_session_id(session_id: string): string {
 
 /*=======================================================================================*/
 
+/*
+	Cette fonction on va l'utiliser pour générer des état. Elle aura son importance lors
+	de l'échange du code et tokens.
+*/
 export function gen_new_state(): string {
 
 	return gen_randomBytes(32).toString("base64url");

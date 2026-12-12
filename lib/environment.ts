@@ -2,9 +2,12 @@ import dotenv from "dotenv";
 
 
 /*
+ Rappel :
   Pour les test avec vitest, puisque les varialbes d'environment
   qui sont dans env.local ne sont pas chargés automatiquement. ce
   qui est évite de faire gronder nodeJs.
+
+Motif : Si jamais Vitest, premier indice de recherche
 */
 
 dotenv.config({

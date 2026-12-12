@@ -64,6 +64,7 @@ p{
 
 }
 
+
 .grid {
 	display        : grid;
 	grid-css-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -77,11 +78,6 @@ p{
 	box-shadow     : 0 8px 25px rgba(0, 0, 0, 0.08);
 	transition     : all 0.25s ease;
 	border         : 1px solid black;
-}
-
-.card:hover {
-	transform      : translateY(-4px);
-	box-shadow     : 0 12px 35px rgba(0, 0, 0, 0.20);
 }
 
 .header {
@@ -179,11 +175,8 @@ column {
 }
 
 
-/*
-	Permet de garder le contenu du parent ensemble sur la même page.
+/*Permet de garder le contenu du parent ensemble sur la même page.*/
 
-	Note : Tester la robustesse.
-*/
 .block_P > .parent_P {
     break-inside: avoid;
 }

@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 
+/*****************************************************
+ *
+ * Référence : https://nextjs.org/docs/pages/api-reference/config/next-config-js/headers
+ *
+ *
+*****************************************************/
+
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     async headers() {

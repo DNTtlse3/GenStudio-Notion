@@ -11,7 +11,8 @@ import { SpinnerCss } from "@/lib/utils";
 import { generatePDF } from "@/lib/engine/gen";
 import { getCssTemplateGenPDF } from "@/lib/pipeline/pipelineUtils";
 import { redirect } from "next/navigation";
-import { AI_ImproveDoc } from "@/lib/ollama/ai";
+import DocEditor from "@/app/component/QuillEditor";
+import Chat from "@/app/component/chat";
 
 
 /*
@@ -21,7 +22,7 @@ import { AI_ImproveDoc } from "@/lib/ollama/ai";
 
 export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
-
+	/*On vérifie que y'a bien une session. */
 	useEffect(() => {
 
 		async function check(){ 
@@ -72,7 +73,10 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
 	/*Variables où sont seront stockés les données qui sont fetchés*/
 	const [html, setHtml] = useState("<p>Appuyer sur <strong>Fetch Page</strong> pour charger la page sélectionnée</p>");
+
 	const [css, setCss] = useState("");
+
+	const [htmlDoc, setHtmlDoc] = useState("");
 
 
 	const startFetching = async () =>{
@@ -91,6 +95,9 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 		*/
 		setHtml("<div class=\"spinner\"></div>\n<h3>Loading...</h3>\n");
 
+		/*
+		 * On fournit également le code qui va avec.
+		 */
 		setCss(SpinnerCss());
 
 		let htmlTemplate = "";
@@ -118,7 +125,10 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 			setHtml(htmlTemplate);
 			setCss(css);
 
-			/*On donne approbation pour générer le PDF*/
+			/*
+				On donne approbation pour générer le PDF, ie
+				le button compile devient tout simplement.
+			*/
 			setBlockGen(false);
 
 		}catch(error){
@@ -131,6 +141,7 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 			if(error instanceof DOMException && error.name === "AbortError"){
 
 				htmlTemplate += `<h3>${error.name}</h3>\n`
+
 				htmlTemplate += `<h3 style=\"color:red\">${error.message}</h3>\n`
 
 			}else if(error instanceof Error){
@@ -156,8 +167,8 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 		}finally{
 			/*
 				Quelle soit la situation on doit s'assurer que loading soit à false,
-				mais controllerRefFetch.current soit null. Afin de pouvoir refaire un autre
-				fetching sans soucis.
+				mais aussi que controllerRefFetch.current soit null. Afin de pouvoir
+				refaire un autre fetching sans soucis.
 			*/
 			setLoading(false);
 			controllerRefFetch.current = null;
@@ -181,6 +192,7 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 			return;
 		}
 
+
 		controllerRefFetch.current?.abort();
 	}
 
@@ -191,6 +203,10 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
 		try{
 
+			/*
+				On apelle cette route afin de s'assurer que une session est bien
+				en cours.
+			*/
 			const reponse = await fetch(`/editor/${id}/generate`,{ method : "POST"});
 
 			if(!reponse.ok){
@@ -216,6 +232,10 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
 		}catch(error){
 
+			/*
+				Ici contrairement à startFetching y'a pas besion de traiter l'execption
+				qui serait lever. Puisque on a envoie un booléen.
+			*/
 			if(error instanceof Error){
 
 				setHtml(`<h3 style=\"color:red\">${error.message}</h3>\n`);
@@ -273,6 +293,8 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
 		const result = html.replace(/\s+/g, " ").trim();
 
+		setHtmlDoc(preview);
+
 		if(result.length === 0){
 
 			setBlockGen(true);
@@ -288,51 +310,9 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 	},[html]);
 
 
-	const ollamaAI = async () => {
-
-		async function AI(){
-
-			try{
-
-				setAskAI(true);
-
-				const dataGen = await AI_ImproveDoc(html, css);
-
-				if(!dataGen.html || !dataGen.css){
-
-					throw new Error("Ollama failed\n");
-				}
-
-				setHtml(dataGen.html);
-				setCss(dataGen.css);
-
-			}catch(error){
-
-				if(error instanceof Error){
-
-					setHtml(`<h3 style=\"color:red\">${error.message}</h3>\n`);
-
-				}else{
-
-					setHtml(`<h3 style="color:red">Ollama failed</h3>\n`);
-				}
-
-				setBlockGen(true);
-
-			}finally{
-
-				setAskAI(false);
-			}
-
-		}
-
-		await AI();
-
-	};
-
-
 	return (
 		<div className={styles.globalContainer}>
+
 			<nav className={styles.shellBoardNav}>
 				<div className={styles.spacerNav}>
 					<Link 
@@ -341,12 +321,14 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 							/*
 								Si loading ou genRun est true. Sinon sans la condition à 
 								chaque fois qu'on appuie sur Home la petite fenêtre vas 
-								apparaître.
+								apparaître. Donc seulement si une contion est checked.
 							*/
 							if(loading){ 
+
 								cancelFetching(event);
 
 							}else if(genRun){
+
 								cancelGen(event);
 							}
 
@@ -365,6 +347,7 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 					{/*On cache les buttons clear et compile, si loading est true*/}
 					{!loading &&
 					<>  
+						{/*Le button est disponible ssi pas de génération, compilation, traitment IA en cours*/}
 						<button
 							className={styles.clearButton}
 							onClick={() => {setHtml(""); setCss("");}}
@@ -378,18 +361,10 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 						<button
 							className={styles.compileButton}
 							disabled={loading || genRun || blockGen || askAI}
-							onClick={() => {genPdf(preview)}}
+							onClick={() => {genPdf(htmlDoc)}}
 						
 						>
 							Compile
-						</button>
-
-						<button
-							className={styles.clearButton}
-							onClick={ollamaAI}
-							disabled={genRun || askAI}
-						>
-							AI
 						</button>
 					</>
 					}
@@ -407,78 +382,21 @@ export default function EditorPage({params}:{ params: Promise<{id:string}>}){
 
 		<div className={styles.globalContainerEditPrev}>
 
+			<div>
+				<Chat html={htmlDoc} setHtml={setHtmlDoc}/>
+			</div>
+
 			<div className={styles.shellBoardEditor}>
 
 				<div className={styles.globalContainer}>
 
-					{/*=============================================================================================*/}
-
-					<div className={styles.topButtons}>	
-						{/*Button qui permettent de changer d'éditeur*/}
-						<div className={styles.tabButton}>
-							<button
-								className={isHtml === "html" ? styles.currentLanguage : styles.notCurrent}
-								onClick={() => setIsHtml("html")}
-							>
-								html
-							</button>
-
-							<button
-								className={isHtml === "css" ? styles.currentLanguage : styles.notCurrent}
-								onClick={() => setIsHtml("css")}
-							>
-								css
-							</button>
-						
-						</div>
-					
-					</div>
-
-					{/*Affichge de l'éditeur qui est choisie*/}
-
 					<div className={styles.editor}>
-						{isHtml === "html" && (
-							<div className={styles.editor}>
-                    			<Editor
-                        			height="85vh"
-                        			width="95vh"
-                        			language="html"
-                        			theme="vs-light"
-                        			value={html}
-                        			onChange={(value) => setHtml(value ?? "")}
-                    			/>
-                			</div>
-                		)}
 
-                		{isHtml === "css" && (
-                			<div className={styles.editor}>
-                    			<Editor
-                        			height="85vh"
-                        			width="95vh"
-                        			language="css"
-                        			theme="vs-light"
-                        			value={css}
-                        			onChange={(value) => setCss(value ?? "")}
-                    			/>
-                    		</div>
-                		)}
+						<DocEditor html={htmlDoc} setHtml={setHtmlDoc}/>
 
 					</div>
 				</div>
 			</div>
-			{/*La zone d'affichage de la page qui est récupérer sous forme de html*/}
-			<div className={styles.shellBoardPreview}>
-
-				<div className={styles.preview}>
-					<iframe
-						title="preview"
-						srcDoc={preview}
-						sandbox="allow-scripts"
-						className={styles.iframeConfig}
-					/>
-				</div>
-			</div>
-
 		</div>
 
 	</div>				

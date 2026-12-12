@@ -25,7 +25,9 @@ export default function HomePage() {
 
 	/*
 		Permet lorsque on fait retour depuis la page editor de
-		revennir à notre page précédente
+		revennir à notre page précédente.
+
+		Note : Le problême persiste toujours meême avec router.
 	*/
 	const router = useRouter();
 
@@ -77,6 +79,7 @@ export default function HomePage() {
 				const result = await pages_response.json();
 
 				if(!pages_response.ok){
+
 					throw new Error(`load_pages <= ${result.error}\n` || "Unable to load pages\n");
 				} 
 
@@ -84,7 +87,7 @@ export default function HomePage() {
 					On test ce que nous avons obtenu afin d'éviter d'avoir
 					undefinied.
 				*/
-				setPages(result.pages || []);
+				setPages(result.pages ?? []);
 
 			}else{
 
