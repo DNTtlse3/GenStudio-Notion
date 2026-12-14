@@ -12,10 +12,14 @@ export default function Chat({ html, setHtml }: DocEditorProps) {
 
     const [prompt, setPrompt] = useState("");
 
-    /*On s'assure que le contenu récupéré n'est vide, afin d'éviter de lancer le LLM*/
+    const [waitAI, setWaitAI] = useState(false);
+
+    /*On s'assure que le contenu récupéré n'est pa vide, afin d'éviter de lancer le LLM*/
     const isHtmlEmpty = html.replace(/<[^>]*>/g, "").trim().length === 0;
 
     async function sendToLLM() {
+
+        setWaitAI(true);
 
         if (isHtmlEmpty){
             return;
@@ -35,6 +39,8 @@ export default function Chat({ html, setHtml }: DocEditorProps) {
         const iaData = await askIA.json();
 
         setHtml(iaData.response);
+
+        setWaitAI(false);
     }
 
     return (
@@ -48,8 +54,8 @@ export default function Chat({ html, setHtml }: DocEditorProps) {
 
         <button
             onClick={sendToLLM}
-            disabled={isHtmlEmpty}
-            className={styles.sendButton}
+            disabled={isHtmlEmpty || waitAI}
+            className={waitAI ? styles.buttonDisabled : styles.sendButton}
         >
             Send
         </button>

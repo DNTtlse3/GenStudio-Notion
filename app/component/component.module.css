@@ -32,3 +32,15 @@
 .sendButton:hover {
     background  : blueviolet;
 }
+
+
+.buttonDisabled {
+    border       : 1px solid;
+    border-radius: 10px;
+    background   : lightblue;
+    color        : white;
+    font-weight  : bold;
+    padding      : 0.5rem 1rem;
+    border-radius: 9999px;
+    cursor       : not-allowed;
+}
